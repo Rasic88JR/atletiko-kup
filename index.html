@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atletiko Kup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="container">
+    
+    <div id="welcome-screen" class="view-section">
+      <h1>🏆 Atletiko Kup <span id="main-title-year"></span> 🏆</h1>
+      <p class="subtitle">Dobrodošli u zvaničnu aplikaciju za upravljanje turnirom</p>
+      
+      <div class="menu-container">
+        <div class="menu-row-top">
+          <button class="menu-btn" id="nav-current-cup">
+            <span class="icon">⚽</span>
+            <span class="text">Aktuelni kup</span>
+          </button>
+          
+          <button class="menu-btn" id="nav-history">
+            <span class="icon">📜</span>
+            <span class="text">Istorija</span>
+          </button>
+        </div>
+        
+        <div class="menu-row-bottom-grid">
+          <button class="menu-btn" id="nav-trophy-room">
+            <span class="icon">⭐</span>
+            <span class="text">Trofejna soba</span>
+          </button>
+
+          <button class="menu-btn admin-trigger-btn" id="btn-admin-login-trigger">
+            <span class="icon" id="admin-lock-icon">🔐</span>
+            <span class="text" id="admin-lock-text">Admin Prijava</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="current-cup-screen" class="view-section hidden">
+      <div class="header-inline">
+        <button class="back-btn" id="back-to-home-1">← Nazad</button>
+        <h2>Aktuelni Kup (<span class="current-year-placeholder"></span>) - Izbor Generacije</h2>
+      </div>
+      
+      <div class="age-category-selector">
+        <label for="age-select">Izaberi godište za pregled/upravljanje:</label>
+        <select id="age-select"></select>
+      </div>
+    </div>
+
+    <div id="age-dashboard-screen" class="view-section hidden">
+      <div class="header-inline">
+        <button class="back-btn" id="back-to-age-select">← Promeni godište</button>
+        <h2 id="dashboard-title">Generacija Kupa</h2>
+      </div>
+
+      <div class="dashboard-grid">
+        <button class="dash-btn admin-only hidden" id="btn-unos-ekipa">
+          <span class="dash-icon">👥</span>
+          <span class="dash-text">Unos ekipa</span>
+        </button>
+
+        <button class="dash-btn admin-only hidden" id="btn-grupna-faza">
+          <span class="dash-icon">📋</span>
+          <span class="dash-text">Grupna faza / Unos</span>
+        </button>
+
+        <button class="dash-btn" id="btn-tabela">
+          <span class="dash-icon">📊</span>
+          <span class="dash-text">Tabela / Rezultati</span>
+        </button>
+
+        <button class="dash-btn" id="btn-eliminaciona-faza">
+          <span class="dash-icon">🔥</span>
+          <span class="dash-text">Eliminaciona faza</span>
+        </button>
+      </div>
+
+      <div class="podium-section">
+        <h3>Pobednici Turnira</h3>
+        <div class="podium-container">
+          <div class="podium-place second">
+            <div class="medal silver">🥈</div>
+            <div class="podium-team" id="podium-silver">--</div>
+            <div class="podium-step">2. mesto</div>
+          </div>
+          <div class="podium-place first">
+            <div class="medal gold">🥇</div>
+            <div class="podium-team" id="podium-gold">--</div>
+            <div class="podium-step">1. mesto</div>
+          </div>
+          <div class="podium-place third">
+            <div class="medal bronze">🥉</div>
+            <div class="podium-team" id="podium-bronze">--</div>
+            <div class="podium-step">3. mesto</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sub-page-screen" class="view-section hidden">
+      <div class="header-inline">
+        <button class="back-btn" id="back-to-dashboard">← Nazad</button>
+        <h2 id="sub-page-title">Sekcija</h2>
+      </div>
+      
+      <div id="teams-manager-container" class="hidden">
+        <div class="admin-form-box">
+          <h3>Dodaj novu ekipu</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="team-name-input">Naziv ekipe / kluba:</label>
+              <input type="text" id="team-name-input" placeholder="Npr. Crvena zvezda">
+            </div>
+            <div class="form-group">
+              <label for="team-city-input">Mesto / Grad:</label>
+              <input type="text" id="team-city-input" placeholder="Npr. Niš">
+            </div>
+          </div>
+          <button id="btn-save-new-team" class="save-btn-modal" style="margin-top: 15px; width: 100%; padding: 12px;">
+            ➕ Sačuvaj ekipu
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <h3>Prijavljene ekipe za ovu generaciju</h3>
+          <table class="teams-table">
+            <thead>
+              <tr>
+                <th>Naziv ekipe</th>
+                <th>Mesto</th>
+                <th>Godište</th>
+                <th style="width: 120px; text-align: center;">Akcije</th>
+              </tr>
+            </thead>
+            <tbody id="teams-table-body"></tbody>
+          </table>
+          <p id="no-teams-placeholder" class="empty-table-text">Nema unetih ekipa za ovu generaciju.</p>
+        </div>
+      </div>
+
+      <div id="groups-manager-container" class="hidden">
+        <div class="admin-form-box">
+          <h3>Postavka Grupne Faze</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="group-count-select">Broj grupa:</label>
+              <select id="group-count-select">
+                <option value="1">1 grupa</option>
+                <option value="2" selected>2 grupe</option>
+                <option value="3">3 grupe</option>
+                <option value="4">4 grupe</option>
+                <option value="6">6 grupa</option>
+                <option value="8">8 grupa</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="teams-per-group-input">Maks. ekipa po grupi:</label>
+              <input type="number" id="teams-per-group-input" value="4" min="2" max="10">
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button id="btn-generate-groups" class="save-btn-modal" style="flex: 1; padding: 12px; background: #ffcc00; color: #000;">
+              🎲 Automatski žreb
+            </button>
+            <button id="btn-save-groups-structure" class="save-btn-modal" style="flex: 1; padding: 12px; background: #00ff66; color: #000; border-color: #00ff66;">
+              💾 Sačuvaj raspored grupa
+            </button>
+          </div>
+        </div>
+
+        <div id="groups-display-wrapper" class="groups-layout-grid"></div>
+
+        <div id="group-matches-management-box" class="hidden" style="margin-top: 30px; border-top: 2px dashed rgba(255, 204, 0, 0.4); padding-top: 25px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 style="margin:0; color:#ffcc00; font-size:18px;">🗓️ Raspored i Rezultati Utakmica (Admin panel)</h3>
+            <button id="btn-reset-matches" class="back-btn" style="border-color:#ff4444; color:#ff4444; font-size:12px; padding:6px 12px;">🔄 Resetuj utakmice</button>
+          </div>
+          <div id="matches-by-groups-container"></div>
+          <button id="btn-save-all-results" class="save-btn-modal" style="width: 100%; padding: 14px; margin-top: 15px; background: #ffcc00; color: #000; font-size:15px;">
+            💾 Sačuvaj sve izmene i rezultate
+          </button>
+        </div>
+      </div>
+
+      <div id="results-tables-container" class="hidden">
+        </div>
+
+      <div id="bracket-container" class="hidden">
+        <div class="placeholder-content">
+          <div style="font-size: 40px; margin-bottom: 10px;">🔥</div>
+          <p>Eliminaciona faza počinje nakon završetka svih utakmica po grupama.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="history-screen" class="view-section hidden">
+      <div class="header-inline">
+        <button class="back-btn" id="back-to-home-2">← Nazad</button>
+        <h2>Istorija Prethodnih Turnira</h2>
+      </div>
+      
+      <div class="history-list-wrapper">
+        <div id="history-items-container"></div>
+      </div>
+
+      <div id="admin-trash-bin-panel" class="admin-form-box hidden" style="margin-top: 25px; border-color: #ff9900; background: rgba(255, 153, 0, 0.05);">
+        <h3 style="color: #ff9900; display: flex; align-items: center; gap: 8px;">🗑️ Kanta za smeće (Obrisani turniri)</h3>
+        <div id="trash-items-container" style="margin-top: 10px;"></div>
+      </div>
+
+      <div id="admin-archive-panel" class="admin-form-box hidden" style="margin-top: 25px; border-color: #ff4444;">
+        <h3 style="color: #ff4444; margin-bottom: 20px;">⚙️ Administratorski panel sezone</h3>
+        
+        <div style="border-bottom: 1px dashed rgba(255, 68, 68, 0.3); padding-bottom: 20px; margin-bottom: 20px;">
+          <h4 style="color: #fff; margin: 0 0 10px 0; font-size: 14px;">🚀 Opcija 1: Zatvaranje trenutnog kupa i prelazak na novu godinu</h4>
+          <div style="display: flex; gap: 10px; align-items: flex-end;">
+            <div class="form-group" style="flex: 1;">
+              <label for="new-cup-year-input">Godina za SLEDEĆI turnir:</label>
+              <input type="number" id="new-cup-year-input" placeholder="Npr. 2027" style="padding: 10px; background: #000; border: 1px solid #ff4444; color: #fff; border-radius: 4px; outline: none; width: 100%; box-sizing: border-box;">
+            </div>
+            <button id="btn-archive-season" class="save-btn-modal" style="background: #ff4444; border-color: #ff4444; color: white; height: 38px; white-space: nowrap;">
+              Arhiviraj i pređi
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="color: #fff; margin: 0 0 10px 0; font-size: 14px;">📝 Opcija 2: Ručni unos istorijskog turnira</h4>
+          <div style="display: flex; gap: 10px; align-items: flex-end;">
+            <div class="form-group" style="flex: 1;">
+              <label for="manual-old-year-input">Unesi PROŠLU godinu kupa:</label>
+              <input type="number" id="manual-old-year-input" placeholder="Npr. 2025" style="padding: 10px; background: #000; border: 1px solid #00ff66; color: #fff; border-radius: 4px; outline: none; width: 100%; box-sizing: border-box;">
+            </div>
+            <button id="btn-manual-history-trigger" class="save-btn-modal" style="background: #00ff66; border-color: #00ff66; color: black; height: 38px; white-space: nowrap;">
+              Kreiraj stari kup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="trophy-room-screen" class="view-section hidden">
+      <div class="header-inline">
+        <button class="back-btn" id="back-to-home-3">← Nazad</button>
+        <h2>Trofejna Soba</h2>
+      </div>
+      <div class="placeholder-content center-trophy">
+        <div class="big-trophy">🏆</div>
+        <p>Pregled svih dosadašnjih šampiona, najboljih strelaca i igrača po generacijama.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="login-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3>Autorizacija Administratora</h3>
+      <p>Unesite lozinku za otključavanje unosa podataka:</p>
+      <input type="password" id="admin-password-input" placeholder="Lozinka...">
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" class="back-btn">Otkaži</button>
+        <button id="btn-modal-confirm" class="save-btn-modal">Prijavi se</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-team-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3>📝 Izmeni podatke o ekipi</h3>
+      <div style="text-align: left; margin-bottom: 15px;">
+        <label style="color: #ffcc00; font-weight: bold; display: block; margin-bottom: 5px;">Naziv ekipe:</label>
+        <input type="text" id="edit-team-name-input" style="width: 100%; box-sizing: border-box; padding: 10px; background: #000; border: 1px solid #ffcc00; color: #fff; border-radius: 4px;">
+      </div>
+      <div style="text-align: left; margin-bottom: 20px;">
+        <label style="color: #ffcc00; font-weight: bold; display: block; margin-bottom: 5px;">Mesto / Grad:</label>
+        <input type="text" id="edit-team-city-input" style="width: 100%; box-sizing: border-box; padding: 10px; background: #000; border: 1px solid #ffcc00; color: #fff; border-radius: 4px;">
+      </div>
+      <div class="modal-actions">
+        <button id="btn-edit-cancel" class="back-btn">Otkaži</button>
+        <button id="btn-edit-confirm" class="save-btn-modal">Sačuvaj izmene</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="history-view-modal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width: 500px; max-height: 80vh; overflow-y: auto;">
+      <h3 id="history-modal-title">Stari Podaci</h3>
+      <div id="history-modal-content" style="text-align: left; margin-top: 15px;"></div>
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button id="btn-history-modal-close" class="back-btn" style="width: 100%;">Zatvori pregled</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="manual-history-modal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width: 500px; border-color: #00ff66;">
+      <h3 style="color: #00ff66;">📝 Unos ekipa za stari Kup <span id="lbl-manual-modal-year"></span>.</h3>
+      <p style="margin-bottom: 15px;">Dodajte sve klubove koji su učestvovali na ovom završenom turniru:</p>
+      
+      <div class="admin-form-box" style="border-color: #444; background: #1a1a1a; padding: 12px; margin-bottom: 15px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+          <input type="text" id="manual-team-name" placeholder="Naziv kluba..." style="padding: 8px; background:#000; border:1px solid #00ff66; color:#fff; border-radius:4px; font-size:13px;">
+          <input type="text" id="manual-team-city" placeholder="Mesto/Grad..." style="padding: 8px; background:#000; border:1px solid #00ff66; color:#fff; border-radius:4px; font-size:13px;">
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <select id="manual-team-age" style="padding: 6px; border-color: #00ff66; font-size: 13px; flex: 1;">
+          </select>
+          <button id="btn-manual-add-team-list" class="save-btn-modal" style="background:#00ff66; color:#000; font-size:13px; padding: 0 15px;">➕ Dodaj</button>
+        </div>
+      </div>
+
+      <div style="text-align: left; background:#000; border:1px solid #333; padding:10px; border-radius:6px; max-height:180px; overflow-y:auto; margin-bottom: 20px;">
+        <h4 style="color:#00ff66; margin:0 0 8px 0; font-size:13px;">Trenutno dodate ekipe u prozor:</h4>
+        <ul id="manual-temporary-teams-list" style="margin:0; padding-left:20px; font-size:13px; color:#ddd; line-height: 1.6;">
+        </ul>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-manual-modal-cancel" class="back-btn" style="border-color:#ff4444; color:#ff4444;">Otkaži sve</button>
+        <button id="btn-manual-modal-save" class="save-btn-modal" style="background:#00ff66; color:#000; border-color:#00ff66;">💾 Sačuvaj turnir u istoriju</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
